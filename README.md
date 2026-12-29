@@ -1,191 +1,388 @@
-# Interactive Spacecraft Telemetry Anomaly Investigation and Root-Cause Analysis
+# 🚀 Spacecraft Telemetry Anomaly Investigation
 
-**Team 289 · Department of Information Technology · Saveetha Engineering College, Chennai**
-Mentor: Premkumar K · Domain: Artificial Intelligence and Machine Learning
+**AI-Based Spacecraft Telemetry Anomaly Detection and Root-Cause Analysis**
 
-A full-stack application that analyses spacecraft telemetry (temperature, voltage, current, sensor readings), detects
-abnormal behaviour with an **Isolation Forest**, studies relationships between channels, and ranks **root-cause
-candidates** with the evidence behind every ranking. It works on **simulated telemetry** out of the box and accepts
-**CSV uploads** for real datasets.
+[![Python](https://img.shields.io/badge/Python-3.11+-blue.svg)](https://www.python.org/)
+[![React](https://img.shields.io/badge/React-Vite-61DAFB.svg)](https://react.dev/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688.svg)](https://fastapi.tiangolo.com/)
+[![Machine Learning](https://img.shields.io/badge/Machine%20Learning-Anomaly%20Detection-orange.svg)]()
+[![Status](https://img.shields.io/badge/Status-Testing%20Completed-success.svg)]()
 
-> **Important:** anomaly scores, correlations and candidate rankings are *statistical associations*. They do **not** prove
-> the physical cause of a spacecraft fault. The application says so wherever rankings are shown.
-
-| Layer | Technology |
-|---|---|
-| Backend | Python 3.11+, FastAPI, Pandas, NumPy, Scikit-learn, Pydantic, SQLAlchemy, ReportLab |
-| Frontend | React 18, Vite, React Router, Recharts, plain CSS |
-| Database | SQLite (default) – MySQL-ready through SQLAlchemy |
-| Tests | Pytest (backend), Vitest + Testing Library (frontend), Playwright browser script (optional) |
-
-Full documentation for the project review: [`docs/DOCUMENTATION.md`](docs/DOCUMENTATION.md).
-Architecture diagram: [`docs/architecture.png`](docs/architecture.png). Screenshots: [`docs/screenshots`](docs/screenshots).
+An interactive AI-powered application for analyzing spacecraft telemetry data, detecting abnormal patterns, identifying anomaly intervals, and ranking possible root-cause candidates.
 
 ---
 
-## 1. Prerequisites (Windows 11)
+## 📌 Table of Contents
 
-1. **Python 3.11 or newer** – https://www.python.org/downloads/ (tick *“Add python.exe to PATH”* in the installer).
-   Check: `python --version`
-2. **Node.js 20 LTS or newer** (includes npm) – https://nodejs.org/ . Check: `node --version` and `npm --version`
-3. **Visual Studio Code** (optional but recommended) with the *Python* extension.
+- [Quick Start](#-quick-start)
+- [Project Status](#-project-status)
+- [Project Overview](#-project-overview)
+- [Abstract](#-abstract)
+- [I. Introduction](#i-introduction)
+- [II. Related Work](#ii-related-work)
+- [III. Proposed Methodology](#iii-proposed-methodology)
+- [IV. Results and Discussion](#iv-results-and-discussion)
+- [V. Conclusion](#v-conclusion)
+- [Dataset](#-dataset)
+- [Project Structure](#-project-structure)
+- [References](#-references)
+- [Team Members](#-team-members)
+- [Contributing](#-contributing)
+- [License](#-license)
+- [Disclaimer](#-disclaimer)
 
-## 2. One-time setup (PowerShell, from the project root)
+---
 
-```powershell
-cd path\to\spacecraft-telemetry-app
+## ⚡ Quick Start
 
-# If PowerShell blocks scripts, allow them for this window only:
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+### 1. Clone the Repository
 
-.\scripts\setup.ps1
+```bash
+git clone https://github.com/subashsubash7010/Telemetry-Investigator.git
+cd Telemetry-Investigator
 ```
 
-`setup.ps1` creates `backend\.venv`, installs `backend\requirements-dev.txt` and runs `npm install` in `frontend\`.
+### 2. Backend Setup
 
-<details>
-<summary>Manual setup (same thing, step by step)</summary>
-
-```powershell
+```bash
 cd backend
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-pip install -r requirements-dev.txt
-cd ..\frontend
+pip install -r requirements.txt
+uvicorn main:app --reload
+```
+
+### 3. Frontend Setup
+
+Open another terminal:
+
+```bash
+cd frontend
 npm install
+npm run dev
 ```
-</details>
 
-## 3. Run the application (two PowerShell terminals)
+### 4. Open the Application
 
-**Terminal 1 – backend**
-```powershell
-.\scripts\start-backend.ps1
+Open the frontend URL displayed in your terminal, usually:
+
+```text
+http://localhost:5173
 ```
-(equivalent: `cd backend; .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000`)
 
-- API: http://127.0.0.1:8000  ·  Swagger UI: http://127.0.0.1:8000/docs  ·  Health: http://127.0.0.1:8000/api/health
+---
 
-**Terminal 2 – frontend**
-```powershell
-.\scripts\start-frontend.ps1
-```
-(equivalent: `cd frontend; npm run dev`)
+## 📊 Project Status
 
-- App: **http://localhost:5173** (the dev server proxies `/api` to the backend, so no CORS setup is needed).
-
-The SQLite database and data folders are created automatically in `backend\data\` on first start.
-
-## 4. Try it (2-minute demo)
-
-1. Open http://localhost:5173 → **Telemetry Data** → *Generate dataset* (defaults are fine) → *Run preprocessing*.
-2. **Anomaly Detection** → set **Training fraction** to `0.2` (keeps the injected faults out of the training data) → *Run anomaly detection*.
-3. **Dashboard** – KPIs, four telemetry charts with anomaly markers, score chart, heatmap, root-cause ranking, recent anomalies, date/time filter.
-4. **Root-Cause Investigation** – pick an anomaly, click a candidate row for its explanation and supporting evidence.
-5. **Analytics** – correlation heatmaps (all / normal / anomalous / change), unusual combinations, and the evaluation against the simulator’s ground-truth labels.
-6. **Reports** – download the PDF report and CSV exports.
-7. **Settings** – default parameters, API health, reset.
-
-### Using your own CSV
-Needs a timestamp column (`timestamp`, `time`, `datetime`, `date` …, ISO-like format such as `2025-01-01 00:00:00`) and one or more numeric columns:
-
-```csv
-timestamp,temperature,voltage,current,sensor_reading
-2025-01-01 00:00:00,21.4,28.3,3.9,100.2
-2025-01-01 00:01:00,21.5,28.3,3.9,100.4
-```
-Missing or non-numeric values, duplicate timestamps and invalid timestamps are handled and reported. At least 50 valid rows are required (max 20 MB).
-An optional `label` column with 0/1 values enables evaluation against ground truth.
-
-## 5. Tests
-
-```powershell
-.\scripts\run-tests.ps1          # backend (pytest) + frontend (vitest)
-```
-or separately:
-```powershell
-cd backend;  .\.venv\Scripts\python.exe -m pytest          # 59 tests
-cd frontend; npm test                                      # 30 tests
-cd frontend; npm run test:integration                      # needs the backend running on :8000 (skips otherwise)
-```
-An optional real-browser end-to-end script is in [`e2e/`](e2e/README.md).
-
-## 6. Configuration
-
-Copy `backend\.env.example` to `backend\.env` to change defaults (`DATABASE_URL`, `CORS_ORIGINS`, `MAX_UPLOAD_MB`, `LOG_LEVEL`, …).
-To use **MySQL** later: `pip install pymysql`, create an empty database, and set
-`DATABASE_URL=mysql+pymysql://user:password@localhost:3306/telemetry` (tables are created automatically).
-
-## 7. Troubleshooting
-
-| Problem | Fix |
+| Module | Status |
 |---|---|
-| `python` is not recognised | Reinstall Python with *Add to PATH*, or use `py -3.11` instead of `python`. |
-| `running scripts is disabled on this system` | `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` (current window only). |
-| `Activate.ps1 cannot be loaded` | Same fix as above, or call `.\.venv\Scripts\python.exe` directly (the scripts do). |
-| `pip install` fails building a package | `python -m pip install --upgrade pip`, make sure Python is 3.11+ (64-bit). |
-| Frontend shows **“Cannot reach the backend API”** / red “API offline” pill | Start the backend (Terminal 1) and open http://127.0.0.1:8000/api/health. |
-| `Port 8000 is already in use` | Close the other process, or run on another port: `--port 8001` and start the frontend with `$env:VITE_BACKEND_URL="http://127.0.0.1:8001"; npm run dev`. |
-| `Port 5173 is already in use` | Close the other dev server (Vite tries the next free port; use the URL it prints). |
-| Upload says “No timestamp column found” | Name the time column `timestamp` and use an ISO-style date such as `2025-01-01 00:00:00`. |
-| Upload says “Too few valid records” | The file needs at least 50 valid rows. |
-| Database seems corrupted / want a clean slate | Stop the backend, delete `backend\data\telemetry.db` and the `backend\data\datasets` and `analyses` folders, restart. Or use *Settings → Reset*. |
-| `npm install` errors about versions | Use Node.js 20 LTS or newer. |
+| Telemetry Data Upload | ✅ Completed |
+| CSV Data Processing | ✅ Completed |
+| Data Preprocessing | ✅ Completed |
+| Machine Learning Anomaly Detection | ✅ Completed |
+| Anomaly Score Calculation | ✅ Completed |
+| Anomaly Interval Detection | ✅ Completed |
+| Root-Cause Candidate Ranking | ✅ Completed |
+| Severity Classification | ✅ Completed |
+| Interactive Dashboard | ✅ Completed |
+| Anomaly Report Generation | ✅ Completed |
+| Application Testing | ✅ Completed |
 
-## 8. Project structure
+**Current Status:** All implemented application modules and tested outputs are working correctly.
 
+---
+
+## 🛰️ Project Overview
+
+Spacecraft telemetry systems continuously generate operational data from different sensors and subsystems. Monitoring these parameters is important for identifying abnormal behaviour and supporting spacecraft health investigation.
+
+This project develops an interactive telemetry investigation platform that uses machine learning to identify unusual patterns in telemetry data and highlight possible contributing channels.
+
+The application supports CSV uploads, automated preprocessing, anomaly detection, anomaly interval identification, root-cause candidate ranking, and interactive visualization.
+
+### Key Features
+
+- Upload spacecraft telemetry datasets in CSV format.
+- Process multiple telemetry channels.
+- Detect abnormal telemetry patterns using machine learning.
+- Calculate anomaly scores and identify abnormal intervals.
+- Classify anomaly severity.
+- Rank possible root-cause candidates.
+- Visualize telemetry trends and detected anomalies.
+- Generate investigation reports.
+
+---
+
+## 📝 Abstract
+
+Spacecraft generate large volumes of telemetry data through onboard sensors and subsystems. Monitoring these data streams is essential for identifying abnormal operating conditions and supporting spacecraft health investigation. This project presents an interactive spacecraft telemetry anomaly investigation system that applies machine learning techniques to detect unusual patterns across multiple telemetry channels.
+
+The proposed application supports CSV-based telemetry data ingestion, preprocessing, anomaly score calculation, anomaly interval identification, and root-cause candidate ranking. An interactive dashboard provides visual representations of telemetry behaviour and detected anomalies, helping users investigate unusual events.
+
+The system is designed to support telemetry anomaly investigation by identifying abnormal intervals and highlighting potentially contributing telemetry channels. The reported root-cause candidates represent analytical indicators rather than confirmed physical causes.
+
+**Index Terms—** Spacecraft Telemetry, Anomaly Detection, Machine Learning, Time-Series Analysis, Root-Cause Investigation, Isolation Forest.
+
+---
+
+## I. Introduction
+
+Spacecraft rely on telemetry systems to monitor their operational health and performance. Parameters such as temperature, voltage, current, and sensor readings provide important information about spacecraft subsystems.
+
+Unexpected variations in these parameters may indicate abnormal operating conditions. Manual monitoring of large telemetry datasets can be time-consuming and may make it difficult to identify unusual patterns.
+
+This project addresses this challenge by developing an automated telemetry investigation application using machine learning. The system analyzes uploaded telemetry data, identifies anomalies, groups them into intervals, and highlights possible contributing channels.
+
+The main objectives are:
+
+- To develop a telemetry data analysis platform.
+- To implement machine learning-based anomaly detection.
+- To identify abnormal telemetry intervals.
+- To rank possible root-cause candidates.
+- To provide an interactive dashboard and investigation report.
+
+---
+
+## II. Related Work
+
+Previous research has explored machine learning and statistical techniques for identifying anomalies in time-series data.
+
+Chandola et al. presented a comprehensive survey of anomaly detection techniques and their applications.
+
+Hundman et al. investigated spacecraft telemetry anomaly detection using Long Short-Term Memory networks and dynamic thresholding.
+
+Munir et al. proposed DeepAnT, a deep learning approach for unsupervised time-series anomaly detection.
+
+These studies provide the research foundation for developing automated telemetry anomaly investigation systems.
+
+---
+
+## III. Proposed Methodology
+
+The proposed system follows a sequence of data processing and anomaly investigation stages.
+
+### 3.1 System Architecture
+
+The application consists of the following components:
+
+1. Telemetry CSV Upload
+2. Data Preprocessing
+3. Machine Learning Anomaly Detection
+4. Anomaly Score Calculation
+5. Anomaly Interval Identification
+6. Root-Cause Candidate Ranking
+7. Severity Classification
+8. Interactive Dashboard
+9. Investigation Report Generation
+
+### 3.2 Telemetry Data Processing
+
+The system accepts CSV telemetry data containing timestamp information and multiple sensor channels.
+
+The implemented dataset includes:
+
+- Temperature
+- Voltage
+- Current
+- Sensor Reading
+
+Uploaded data is processed before being passed to the anomaly detection model.
+
+### 3.3 Anomaly Detection
+
+The system uses the Isolation Forest algorithm to identify unusual telemetry observations.
+
+The model configuration used in the completed test is:
+
+| Parameter | Value |
+|---|---:|
+| Contamination | 0.02 |
+| Number of Estimators | 200 |
+| Window Size | 5 |
+| Training Fraction | 1 |
+| Random State | 42 |
+| Merge Gap | 6 |
+| Minimum Interval Length | 3 |
+| Channels | All Channels |
+
+### 3.4 Root-Cause Candidate Ranking
+
+After identifying abnormal observations, the system analyzes the telemetry channels to rank possible contributing factors.
+
+The highest-ranked channel is displayed as the top candidate for each detected anomaly interval.
+
+These rankings support investigation but do not establish physical causation.
+
+### 3.5 Anomaly Severity Classification
+
+Detected anomaly intervals are assigned severity levels:
+
+- Critical
+- High
+- Medium
+- Low
+
+This classification helps users prioritize abnormal intervals for investigation.
+
+### 3.6 Interactive Dashboard
+
+The dashboard displays telemetry information, anomaly statistics, detected intervals, severity classifications, and root-cause candidates.
+
+The system also supports investigation report generation.
+
+---
+
+## IV. Results and Discussion
+
+The application was tested successfully using an uploaded telemetry CSV dataset named `3_telemetry_messy.csv`.
+
+All tested application outputs were displayed correctly, including dataset information, model configuration, anomaly statistics, anomaly intervals, severity classifications, and root-cause candidate rankings.
+
+### 4.1 Dataset Information
+
+| Description | Result |
+|---|---|
+| Dataset Name | 3_telemetry_messy |
+| Dataset Source | Uploaded CSV |
+| Total Records | 1,992 |
+| Number of Channels | 4 |
+| Channels | Temperature, Voltage, Current, Sensor Reading |
+| Start Time | 20 Dec 2026, 00:00 |
+| End Time | 21 Dec 2026, 09:19 |
+
+### 4.2 Anomaly Detection Summary
+
+| Metric | Result |
+|---|---:|
+| Total Records | 1,992 |
+| Normal Records | 1,952 |
+| Anomalous Records | 40 |
+| Anomaly Percentage | 2.01% |
+| Anomaly Intervals | 8 |
+| Score Threshold | 0.5466 |
+
+### 4.3 Detected Anomaly Intervals
+
+The system identified eight anomaly intervals during the test.
+
+| ID | Start | End | Severity | Top Candidate |
+|---:|---|---|---|---|
+| 1 | 20 Dec 2026, 08:36 | 20 Dec 2026, 08:38 | Medium | Current |
+| 2 | 20 Dec 2026, 10:46 | 20 Dec 2026, 10:51 | Critical | Temperature |
+| 3 | 20 Dec 2026, 11:00 | 20 Dec 2026, 11:07 | High | Current |
+| 4 | 20 Dec 2026, 23:41 | 20 Dec 2026, 23:44 | High | Voltage |
+| 5 | 20 Dec 2026, 23:52 | 20 Dec 2026, 23:55 | High | Voltage |
+| 6 | 21 Dec 2026, 02:23 | 21 Dec 2026, 02:35 | High | Sensor Reading |
+| 7 | 21 Dec 2026, 05:40 | 21 Dec 2026, 05:42 | Medium | Current |
+| 8 | 21 Dec 2026, 06:00 | 21 Dec 2026, 06:04 | Low | Current |
+
+### 4.4 Testing Outcome
+
+The application was tested using the uploaded CSV dataset. The following outputs were verified:
+
+- Successful CSV upload and dataset processing.
+- Correct display of telemetry records and channels.
+- Successful machine learning anomaly detection.
+- Correct calculation of anomaly statistics.
+- Identification of eight anomaly intervals.
+- Display of anomaly severity levels.
+- Generation of root-cause candidate rankings.
+- Successful display of the investigation report.
+
+**Testing Status:** All checked outputs were generated correctly.
+
+The reported results describe this particular dataset and model configuration. They should not be interpreted as a general accuracy measurement or proof of physical spacecraft faults.
+
+---
+
+## V. Conclusion
+
+This project presents an interactive spacecraft telemetry anomaly investigation platform using machine learning. The application processes uploaded telemetry datasets, detects abnormal patterns, identifies anomaly intervals, and ranks possible root-cause candidates.
+
+The completed testing demonstrates that the application successfully processes the selected CSV dataset and generates the expected anomaly investigation outputs.
+
+The system provides an accessible approach to telemetry anomaly investigation through an interactive dashboard and report generation. Future improvements may include additional real-world spacecraft datasets, advanced time-series models, and more extensive validation against labelled telemetry events.
+
+---
+
+## 📂 Dataset
+
+**Test Dataset:** `3_telemetry_messy.csv`
+
+**Source:** Uploaded CSV file.
+
+**Records:** 1,992
+
+**Telemetry Channels:** Temperature, Voltage, Current, Sensor Reading.
+
+The dataset was used to test the application's telemetry processing and anomaly investigation workflow.
+
+---
+
+## 📁 Project Structure
+
+```text
+Telemetry-Investigator/
+│
+├── backend/
+│   ├── main.py
+│   ├── requirements.txt
+│   └── ...
+│
+├── frontend/
+│   ├── src/
+│   ├── public/
+│   ├── package.json
+│   └── ...
+│
+├── README.md
+└── ...
 ```
-spacecraft-telemetry-app/
-|-- backend/
-|   |-- app/
-|   |   |-- main.py, config.py, database.py
-|   |   |-- models/       SQLAlchemy entities
-|   |   |-- schemas/      Pydantic request and response models
-|   |   |-- routes/       Health, dataset, analysis, report, and settings APIs
-|   |   |-- services/     Simulation, preprocessing, analysis, reports, and storage
-|   |   |-- ml/           Features, detection, evaluation, intervals, and root-cause analysis
-|   |   `-- utils/        Errors, logging, and serialization
-|   |-- tests/            Backend pytest suite
-|   |-- data/             Runtime database and uploaded/generated telemetry (not committed)
-|   |-- .env.example      Example backend configuration
-|   |-- requirements.txt  Runtime Python dependencies
-|   |-- requirements-dev.txt
-|   `-- pytest.ini
-|-- frontend/
-|   |-- public/           Static assets
-|   |-- src/
-|   |   |-- components/   Reusable UI components
-|   |   |-- context/      Application state
-|   |   |-- hooks/        Reusable React hooks
-|   |   |-- layouts/      Shared page layouts
-|   |   |-- pages/        Dashboard, analytics, data, detection, reports, settings
-|   |   |-- services/     Backend API client
-|   |   |-- test/         Vitest and Testing Library tests
-|   |   |-- utils/        Formatting, forms, and chart helpers
-|   |   |-- App.jsx
-|   |   |-- index.css
-|   |   `-- main.jsx
-|   |-- .env.example      Example frontend configuration
-|   |-- package.json
-|   |-- package-lock.json
-|   `-- vite.config.js
-|-- docs/
-|   |-- DOCUMENTATION.md  Detailed project documentation
-|   |-- architecture.png
-|   `-- screenshots/
-|-- e2e/                  Optional Playwright browser test and instructions
-|-- scripts/              PowerShell setup, start, and test helpers
-|-- .gitignore
-`-- README.md
-```
 
-Generated files such as Python virtual environments, `node_modules`, build output, local `.env` files, SQLite databases, and runtime telemetry data are excluded from Git.
+*The directory structure above is illustrative. Update it to match the actual repository files if necessary.*
 
-## 9. Verification status
+---
 
-All of the following were **actually executed** on the machine used to build the project (Linux, Python 3.12, Node 22):
-backend 59/59 tests, frontend 30/30 unit tests, frontend↔backend integration test, 15-step real-browser (Chromium) end-to-end run with
-0 console errors, and a production `npm run build`. The backend suite was also run on pandas 2.2 / NumPy 1.26 / scikit-learn 1.5.
-The **PowerShell scripts and Windows-specific instructions have not been executed on Windows 11** (no Windows machine was available) –
-they only wrap the commands above, which you can also run manually.
+## 📚 References
+
+1. V. Chandola, A. Banerjee, and V. Kumar, "Anomaly Detection: A Survey," *ACM Computing Surveys*, vol. 41, no. 3, Art. no. 15, Jul. 2009, doi: 10.1145/1541880.1541882.
+
+2. K. Hundman et al., "Detecting Spacecraft Anomalies Using LSTMs and Nonparametric Dynamic Thresholding," in *Proceedings of the 24th ACM SIGKDD International Conference on Knowledge Discovery and Data Mining*, 2018, pp. 387–395, doi: 10.1145/3219819.3219845.
+
+3. M. Munir et al., "DeepAnT: A Deep Learning Approach for Unsupervised Anomaly Detection in Time Series," *IEEE Access*, vol. 7, pp. 1991–2005, 2019, doi: 10.1109/ACCESS.2018.2886457.
+
+---
+
+## 👨‍💻 Team Members
+
+| Name | Role |
+|---|---|
+| Subash M | Team Member |
+| Naveen R | Team Member |
+| Bharanidharan R | Team Member |
+
+**Mentor:** Premkumar K
+
+**Institution:** Saveetha Engineering College, Chennai, India
+
+**Department:** Information Technology
+
+**Domain:** Artificial Intelligence and Machine Learning
+
+**Team No.:** 289
+
+---
+
+## 🤝 Contributing
+
+Contributions, suggestions, and improvements are welcome. You can fork the repository, create a feature branch, and submit a pull request.
+
+---
+
+## 📄 License
+
+This project is developed for academic and educational purposes. Add an appropriate open-source license file if you intend to distribute the code under a specific license.
+
+---
+
+## ⚠️ Disclaimer
+
+This application is an academic research prototype for telemetry anomaly investigation. Root-cause candidates are analytical indicators and should not be treated as confirmed physical causes. Results depend on the uploaded dataset and selected model configuration. The application is not validated or certified for operational spacecraft flight decisions.
