@@ -349,10 +349,10 @@ Telemetry-Investigator/
 
 | **Name** | **Department** | **Affiliation** | **Contact** |
 |---|---|---|---|
+| **Premkumar K** | Assistant Professor , AI & DS | Saveetha Engineering College, Chennai, India | premkumark@saveetha.ac.in |
 | **Subash M** | Information Technology | Saveetha Engineering College, Chennai, India | subashmuruan7418@gmail.com |
 | **Naveen R** | CSE(IOT) | Saveetha Engineering College, Chennai, India | Email ID |
 | **Bharanidharan R** | CSE(IOT) | Saveetha Engineering College, Chennai, India | Email ID |
-| **Premkumar K** | Assistant Professor , AI & DS | Saveetha Engineering College, Chennai, India | premkumark@saveetha.ac.in |
 
 ## 🤝 Contributing
 
