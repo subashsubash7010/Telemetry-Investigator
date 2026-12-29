@@ -358,11 +358,6 @@ Telemetry-Investigator/
 
 Issues and pull requests are welcome. Please open an issue first to discuss larger changes.  
 
-## 🤝 Contributing
-
-Contributions, suggestions, and improvements are welcome. You can fork the repository, create a feature branch, and submit a pull request.
-
----
 
 ## 📄 License
 
