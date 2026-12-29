@@ -345,25 +345,18 @@ Telemetry-Investigator/
 
 ---
 
-## 👨‍💻 Team Members
+## 👥 Authors
 
-| Name | Role |
-|---|---|
-| Subash M | Team Member |
-| Naveen R | Team Member |
-| Bharanidharan R | Team Member |
+| **Name** | **Department** | **Affiliation** | **Contact** |
+|---|---|---|---|
+| **Subash M** | Information Technology | Saveetha Engineering College, Chennai, India | subashmuruan7418@gmail.com |
+| **Naveen R** | CSE(IOT) | Saveetha Engineering College, Chennai, India | Email ID |
+| **Bharanidharan R** | CSE(IOT) | Saveetha Engineering College, Chennai, India | Email ID |
+| **Premkumar K** | Assistant Professor , AI & DS | Saveetha Engineering College, Chennai, India | premkumark@saveetha.ac.in |
 
-**Mentor:** Premkumar K
+## 🤝 Contributing
 
-**Institution:** Saveetha Engineering College, Chennai, India
-
-**Department:** Information Technology
-
-**Domain:** Artificial Intelligence and Machine Learning
-
-**Team No.:** 289
-
----
+Issues and pull requests are welcome. Please open an issue first to discuss larger changes.  
 
 ## 🤝 Contributing
 
