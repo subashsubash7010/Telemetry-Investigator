@@ -1,0 +1,11 @@
+# Runtime dependencies (Python 3.11+)
+fastapi>=0.110,<1.0
+uvicorn[standard]>=0.29
+pydantic>=2.6,<3
+sqlalchemy>=2.0,<3
+pandas>=2.2,<4
+numpy>=1.26,<3
+scikit-learn>=1.4,<2
+python-multipart>=0.0.9
+python-dotenv>=1.0
+reportlab>=4.0,<6
