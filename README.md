@@ -321,23 +321,17 @@ The dataset was used to test the application's telemetry processing and anomaly 
 
 ```text
 Telemetry-Investigator/
-│
-├── backend/
-│   ├── main.py
-│   ├── requirements.txt
-│   └── ...
-│
-├── frontend/
-│   ├── src/
-│   ├── public/
-│   ├── package.json
-│   └── ...
-│
-├── README.md
-└── ...
+├── .vscode/                # VS Code configuration
+├── backend/                # Backend API, ML models and telemetry processing
+├── docs/                   # Project documentation and figures
+├── e2e/                    # End-to-end testing
+├── frontend/               # React + Vite dashboard
+├── scripts/                # Utility and automation scripts
+├── .gitignore              # Git ignored files configuration
+├── README.md               # Project documentation
+└── root_structure.txt      # Root directory listing
 ```
 
-*The directory structure above is illustrative. Update it to match the actual repository files if necessary.*
 
 ---
 
