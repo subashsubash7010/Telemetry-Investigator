@@ -97,3 +97,6 @@ export const api = {
   saveSettings: (body) => request("/settings", { method: "PUT", body }),
   resetData: (scope) => request("/reset", { method: "POST", body: { scope, confirm: true } }),
 };
+const BASE = (import.meta.env.VITE_API_URL || "/api").replace(/\/$/, "");
+// ...
+health: () => request("/health"),
