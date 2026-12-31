@@ -22,7 +22,6 @@ export default function Sidebar({ open, onNavigate }) {
         </div>
         <div>
           <div className="brand-title">Telemetry Investigator</div>
-          <div className="brand-sub">Team 289 · Mini Project</div>
         </div>
       </div>
       <nav className="nav">
