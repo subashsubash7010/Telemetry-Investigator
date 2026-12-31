@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react";
 
 // The dev server proxies /api to the FastAPI backend so no CORS setup is needed during development.
 export default defineConfig({
+  base: "/Telemetry-Investigator/",
   plugins: [react()],
   server: {
     port: 5173,
