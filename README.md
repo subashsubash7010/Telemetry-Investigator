@@ -274,6 +274,15 @@ The system identified eight anomaly intervals during the test.
 | 7 | 21 Dec 2026, 05:40 | 21 Dec 2026, 05:42 | Medium | Current |
 | 8 | 21 Dec 2026, 06:00 | 21 Dec 2026, 06:04 | Low | Current |
 
+## Output 
+## Temperature and Voltage
+<img width="1919" height="963" alt="image" src="https://github.com/user-attachments/assets/c18d7ca5-1e59-4a09-9bd7-c63c11b57309" />
+## Current , Anamoly Score and SensorReading
+<img width="1919" height="954" alt="image" src="https://github.com/user-attachments/assets/df5affe2-5221-4e3b-a04b-3a7affbdc78a" />
+## Recent Anamolies Report
+<img width="1902" height="950" alt="image" src="https://github.com/user-attachments/assets/1f711fb6-7ed3-4a80-a970-c452c67dfb27" />
+
+
 ### 4.4 Testing Outcome
 
 The application was tested using the uploaded CSV dataset. The following outputs were verified:
